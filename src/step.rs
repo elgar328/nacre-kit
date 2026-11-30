@@ -329,8 +329,8 @@ pub enum Step {
         dist: Dist,
     },
     /// Pad a boss on a face picked by appearance: the sketch's profile is drawn **in
-    /// the face's own frame** — the kernel's canonical placement, whose origin is the
-    /// world origin projected onto the face's plane, so on an axis-aligned face the
+    /// the face's own frame** — the kernel's face frame (`face_sketch_frame`), whose origin
+    /// is the world origin projected onto the face's plane, so on an axis-aligned face the
     /// sketch coordinates are in-plane world coordinates (draw near `f.center`; the
     /// sketch's `plane` field is not consulted here) — extruded
     /// `dist` outward and fused on. An outline that misses the face entirely is refused.
