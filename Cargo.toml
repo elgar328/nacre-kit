@@ -15,7 +15,6 @@ nacre = { path = "../nacre/crates/nacre", default-features = false }
 # The Step log is what a front end records as JSON — kit-local vocabulary types derive
 # these (kernel types deliberately do not carry serde).
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
 
 # A transitive dep (astro-float → rand → getrandom 0.2) refuses to build for
 # wasm32-unknown-unknown without its browser backend (`js` feature).
