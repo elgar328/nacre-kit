@@ -222,9 +222,9 @@ fn class_sentence(c: RejectClass) -> &'static str {
 /// input population that ever trips the guard; it never guesses the input's nature (the class
 /// stays in [`class_sentence`], where it belongs). So a reason gets a row only where one sentence
 /// is true of **every** site that raises it; the rest fall back, keyed on the stable identifier
-/// that travels in `what`. A `SuspectedDefect` reason (`cylinder_stages_disagree`, the planar
-/// machine's own invariants) has none: the class sentence is the whole fact, and what broke is
-/// for the bug report, not the author.
+/// that travels in `what`. A `SuspectedDefect` reason (`cylinder_stages_disagree`,
+/// `vertex_names_absent_surface` — the engine's own invariants) has none: the class sentence is
+/// the whole fact, and what broke is for the bug report, not the author.
 ///
 /// Unknown identifiers return `None` and the display falls back to verdict + identifier: when
 /// the kernel renames or splits a reason, this table goes *less rich*, never *wrong* — and the
@@ -267,9 +267,6 @@ fn reason_sentence(what: &str) -> Option<&'static str> {
         }
         "witness_not_rational" => {
             "an exact value this step needed does not fit the kernel's exact numbers — the shapes' coordinates or planes carry too many digits to combine exactly"
-        }
-        "vertex_names_absent_surface" => {
-            "a corner of the result is defined by a surface none of the faces at that corner lies on — a corner is named by the faces that meet it"
         }
         "precision_budget" => {
             "the motion history needs more precision than the judging budget holds"

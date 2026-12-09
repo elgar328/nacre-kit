@@ -227,9 +227,10 @@ fn an_operation_error_carries_no_class() {
     );
 }
 
-/// **Every shipped sentence, pinned** — table-driven over all thirteen rows of the sentence table,
-/// plus the fallback for an unknown identifier and for a reason the table leaves out on purpose
-/// (`cylinder_stages_disagree`, a defect: the class sentence is the fact). Constructed directly (the fields are public) so every row is pinned
+/// **Every shipped sentence, pinned** — table-driven over all twelve rows of the sentence table,
+/// plus the fallback for an unknown identifier and for the reasons the table leaves out on purpose
+/// (`cylinder_stages_disagree` and `vertex_names_absent_surface`, defects: the class sentence is the
+/// fact). Constructed directly (the fields are public) so every row is pinned
 /// even though only two have raise fixtures above; the kernel-side rule covers the rest (a reason
 /// rename turns the census gate red, and that commit revisits this table).
 ///
@@ -305,11 +306,6 @@ fn every_reason_sentence_is_pinned() {
             "the kernel does not build this — an exact value this step needed does not fit the kernel's exact numbers — the shapes' coordinates or planes carry too many digits to combine exactly [witness_not_rational]",
         ),
         (
-            "vertex_names_absent_surface",
-            RejectClass::NotSupported,
-            "the kernel does not build this — a corner of the result is defined by a surface none of the faces at that corner lies on — a corner is named by the faces that meet it [vertex_names_absent_surface]",
-        ),
-        (
             "precision_budget",
             RejectClass::NotSupported,
             "the kernel does not build this — the motion history needs more precision than the judging budget holds [precision_budget]",
@@ -324,10 +320,12 @@ fn every_reason_sentence_is_pinned() {
         render("some_future_reason", RejectClass::NotSupported),
         "the kernel does not build this [some_future_reason]"
     );
-    assert_eq!(
-        render("cylinder_stages_disagree", RejectClass::SuspectedDefect),
-        "an engine invariant broke [cylinder_stages_disagree]"
-    );
+    for what in ["cylinder_stages_disagree", "vertex_names_absent_surface"] {
+        assert_eq!(
+            render(what, RejectClass::SuspectedDefect),
+            format!("an engine invariant broke [{what}]")
+        );
+    }
 }
 
 /// Does a sentence open with a `step N: ` prefix?
