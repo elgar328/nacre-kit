@@ -16,11 +16,6 @@ nacre = { path = "../nacre/crates/nacre", default-features = false }
 # these (kernel types deliberately do not carry serde).
 serde = { version = "1", features = ["derive"] }
 
-# A transitive dep (astro-float → rand → getrandom 0.2) refuses to build for
-# wasm32-unknown-unknown without its browser backend (`js` feature).
-[target.'cfg(target_arch = "wasm32")'.dependencies]
-getrandom = { version = "0.2", features = ["js"] }
-
 [features]
 # The kernel's rayon parallelism, on by default for native use. A wasm consumer takes
 # `default-features = false` — the serial, rayon-free build the kernel documents.
