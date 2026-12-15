@@ -233,17 +233,18 @@ fn class_sentence(c: RejectClass) -> &'static str {
 fn reason_sentence(what: &str) -> Option<&'static str> {
     Some(match what {
         "self_touching_result" => {
-            "the result's surface touches itself, leaving material of no thickness"
+            "the result's surface touches itself — an edge or a corner of the body lies on one of \
+             its own faces, or its curved side lies along a flat one"
         }
         "non_manifold_vertex" => "the result pinches at a single vertex",
         "non_manifold_result_edge" => {
             "the result pinches along an edge — more than two faces share it"
         }
         "oblique_cylinder_cut" => {
-            "a flat face's plane touches a curved edge of a cylinder's side (a rim, the edge of a \
-             hole in it, or the ellipse a slanted cut left) at a single point or touches a corner of \
-             it from inside, or a slanted face cuts that side beside a cylinder of another \
-             direction; none of these is built yet"
+            "a flat face's plane meets a cylinder's side in a way not built yet — for example \
+             touching a curved edge of that side (a rim, the edge of a hole in it, or the ellipse a \
+             slanted cut left) at a single point or a corner of it from inside, or a slanted face \
+             cutting that side beside a cylinder of another direction"
         }
         "cylinder_pair_contact" => {
             "two cylinders may touch or overlap — booleans that \
@@ -254,19 +255,20 @@ fn reason_sentence(what: &str) -> Option<&'static str> {
              a straight step between the arcs builds"
         }
         "cylinder_gate_undecided" => {
-            "the cylinder's placement could not be checked exactly against the other body"
+            "where a flat face and a cylinder stand relative to each other could not be decided \
+             exactly"
         }
         "ruling_bound_not_yet" => {
-            "the cylinder's side is divided along its length in a way that is not built yet"
+            "a straight edge along the cylinder's side, as this result needs it, is not built yet"
         }
         "arc_bound_not_yet" => {
-            "a boundary on the cylinder's side — a rim cut at a single point, or a side that winds round other than between two rims — is not built yet"
+            "a cylinder's side face has boundaries not built yet — they wind round the axis other than as one lower and one upper rim, or one winds round more than once"
         }
         "no_clear_ray" => {
-            "inside-or-outside could not be decided — every probe ray from the region's corners grazes a boundary"
+            "inside-or-outside could not be decided — no point tried gave a clear answer against the boundary"
         }
         "witness_not_rational" => {
-            "an exact value this step needed does not fit the kernel's exact numbers — the shapes' coordinates or planes carry too many digits to combine exactly"
+            "an exact value this step needed could not be formed — usually the shapes' coordinates or planes carry too many digits to combine exactly"
         }
         "precision_budget" => {
             "the motion history needs more precision than the judging budget holds"

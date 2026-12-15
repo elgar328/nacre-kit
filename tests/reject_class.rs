@@ -126,8 +126,9 @@ fn the_folds_self_touch_arrives_classified() {
     let msg = err.to_string();
     assert!(
         msg.contains(
-            "no valid solid exists for this input — the result's surface touches itself, \
-             leaving material of no thickness [self_touching_result]"
+            "no valid solid exists for this input — the result's surface touches itself — an edge \
+             or a corner of the body lies on one of its own faces, or its curved side lies along a \
+             flat one [self_touching_result]"
         ),
         "{msg}"
     );
@@ -253,7 +254,7 @@ fn every_reason_sentence_is_pinned() {
         (
             "self_touching_result",
             RejectClass::Impossible,
-            "no valid solid exists for this input — the result's surface touches itself, leaving material of no thickness [self_touching_result]",
+            "no valid solid exists for this input — the result's surface touches itself — an edge or a corner of the body lies on one of its own faces, or its curved side lies along a flat one [self_touching_result]",
         ),
         (
             "non_manifold_vertex",
@@ -268,7 +269,7 @@ fn every_reason_sentence_is_pinned() {
         (
             "oblique_cylinder_cut",
             RejectClass::NotSupported,
-            "the kernel does not build this — a flat face's plane touches a curved edge of a cylinder's side (a rim, the edge of a hole in it, or the ellipse a slanted cut left) at a single point or touches a corner of it from inside, or a slanted face cuts that side beside a cylinder of another direction; none of these is built yet [oblique_cylinder_cut]",
+            "the kernel does not build this — a flat face's plane meets a cylinder's side in a way not built yet — for example touching a curved edge of that side (a rim, the edge of a hole in it, or the ellipse a slanted cut left) at a single point or a corner of it from inside, or a slanted face cutting that side beside a cylinder of another direction [oblique_cylinder_cut]",
         ),
         (
             "cylinder_pair_contact",
@@ -283,27 +284,27 @@ fn every_reason_sentence_is_pinned() {
         (
             "cylinder_gate_undecided",
             RejectClass::NotSupported,
-            "the kernel does not build this — the cylinder's placement could not be checked exactly against the other body [cylinder_gate_undecided]",
+            "the kernel does not build this — where a flat face and a cylinder stand relative to each other could not be decided exactly [cylinder_gate_undecided]",
         ),
         (
             "ruling_bound_not_yet",
             RejectClass::NotSupported,
-            "the kernel does not build this — the cylinder's side is divided along its length in a way that is not built yet [ruling_bound_not_yet]",
+            "the kernel does not build this — a straight edge along the cylinder's side, as this result needs it, is not built yet [ruling_bound_not_yet]",
         ),
         (
             "arc_bound_not_yet",
             RejectClass::NotSupported,
-            "the kernel does not build this — a boundary on the cylinder's side — a rim cut at a single point, or a side that winds round other than between two rims — is not built yet [arc_bound_not_yet]",
+            "the kernel does not build this — a cylinder's side face has boundaries not built yet — they wind round the axis other than as one lower and one upper rim, or one winds round more than once [arc_bound_not_yet]",
         ),
         (
             "no_clear_ray",
             RejectClass::NotSupported,
-            "the kernel does not build this — inside-or-outside could not be decided — every probe ray from the region's corners grazes a boundary [no_clear_ray]",
+            "the kernel does not build this — inside-or-outside could not be decided — no point tried gave a clear answer against the boundary [no_clear_ray]",
         ),
         (
             "witness_not_rational",
             RejectClass::NotSupported,
-            "the kernel does not build this — an exact value this step needed does not fit the kernel's exact numbers — the shapes' coordinates or planes carry too many digits to combine exactly [witness_not_rational]",
+            "the kernel does not build this — an exact value this step needed could not be formed — usually the shapes' coordinates or planes carry too many digits to combine exactly [witness_not_rational]",
         ),
         (
             "precision_budget",
