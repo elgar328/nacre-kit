@@ -2,7 +2,7 @@
 name = "nacre-kit"
 version = "0.0.2-dev"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/elgar328/nacre-kit"
 description = "Convenience layer over the nacre CAD kernel: reusable values, n-ary booleans and sketch helpers, built from kernel operations"
