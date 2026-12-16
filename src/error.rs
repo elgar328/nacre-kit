@@ -200,6 +200,8 @@ pub(crate) fn op_words(e: &OpError) -> String {
         // a boolean rejection carries the kernel's own classification, and a dead solid is
         // a kit bug rather than something an author did.
         OpError::Boolean(_) | OpError::SolidNotLive => return format!("{e:?}"),
+        // Nor does this: the script has no fillet yet, so no operation the kit applies raises it.
+        OpError::Fillet(_) => return format!("{e:?}"),
     };
     // Every variant with words is fieldless, so `Debug` **is** the identifier. Giving
     // words to one that carries fields means writing them into the sentence (the way
