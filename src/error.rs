@@ -179,10 +179,11 @@ pub(crate) fn op_words(e: &OpError) -> String {
         | OpError::ProfileRingsMeet { .. }
         | OpError::HoleNotInsideOuter { .. }
         | OpError::NestedHole { .. }
-        | OpError::ProfileUndecidable
+        | OpError::ProfileStepNotRational { .. }
         | OpError::ArcSweepNotQuarterTurn
         | OpError::ZeroDistance
         | OpError::PlaneWithoutExactForm
+        | OpError::CylinderWithoutRationalForm
         | OpError::FrameOutsideDecimalWindow
         | OpError::OriginNotOnPlane
         | OpError::RefDirParallelToNormal

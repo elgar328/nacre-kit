@@ -401,14 +401,14 @@ fn lower_path(step: usize, path: &PenPath) -> Result<Ring2d, KitError> {
         match &items[i] {
             Item::Arc { from, edge } => {
                 vertices.push(*from);
-                edges.push(*edge);
+                edges.push(edge.clone());
             }
             Item::Vertex { at: p, .. } => {
                 if let Some(t) = &treats[i]
                     && let Some(e) = &t.emit
                 {
                     vertices.push(t.before);
-                    edges.push(*e);
+                    edges.push(e.clone());
                 }
                 let j = (i + 1) % n;
                 let Item::Vertex { at: q, .. } = &items[j] else {
@@ -432,6 +432,12 @@ pub(crate) fn classify(step: usize, paths: &[Path]) -> Result<Vec<Profile2d>, Ki
     from_paths(rings).map_err(|e| translate(step, e))
 }
 
+/// A stated point for a picture: each number's nearest `f64`.
+fn shown(p: &[nacre::exact::NumDef; 2]) -> [f64; 2] {
+    let near = |x: &nacre::exact::NumDef| x.nearest_f64().unwrap_or_else(|| x.lower_f64());
+    [near(&p[0]), near(&p[1])]
+}
+
 /// Display segments for a sketch: a line as itself, an arc as eight chords a quarter turn — a
 /// picture, not the truth (the truth is the `Ring2d`).
 pub(crate) fn sample(rings: &[Ring2d]) -> Vec<[[f64; 2]; 2]> {
@@ -441,14 +447,14 @@ pub(crate) fn sample(rings: &[Ring2d]) -> Vec<[[f64; 2]; 2]> {
         let (vs, es) = (ring.vertices(), ring.edges());
         let n = vs.len();
         for i in 0..n {
-            let (s, t) = (f2(vs[i]), f2(vs[(i + 1) % n]));
+            let (s, t) = (shown(&vs[i]), shown(&vs[(i + 1) % n]));
             match &es[i] {
                 Edge2d::Line => out.push([s, t]),
                 Edge2d::Arc { center, ccw, .. } => {
                     // A ring of one vertex is a whole circle: the arc leaves the seam and lands
                     // on it.
                     let whole = n == 1;
-                    let c = f2(*center);
+                    let c = shown(center);
                     let r = ((s[0] - c[0]).powi(2) + (s[1] - c[1]).powi(2)).sqrt();
                     let a0 = (s[1] - c[1]).atan2(s[0] - c[0]);
                     let mut sweep = if whole {
