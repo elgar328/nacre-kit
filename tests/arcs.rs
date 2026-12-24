@@ -705,43 +705,90 @@ fn a_drill_crosses_a_filleted_plate() {
     assert!((got - want).abs() < 1e-9, "got {got}, want {want}");
 }
 
-/// **The other half of that rule: a drill that really meets another cylinder is still refused.**
-/// Two bores through one block, crossing at its centre — their axes meet, so along the common
-/// perpendicular both reaches sit on the same base and no direction separates them. This is the
-/// case the third direction must **not** wave through, and the name it wears is the one a
-/// cylinder–cylinder road will one day retire.
+/// **The other half of that rule: two bores that really cross at one block's centre** — their axes
+/// meet, so along the common perpendicular both reaches sit on the same base and no direction
+/// separates them. A thinner drill across the bore builds: what it takes is its own rod less the
+/// stretch the bore had already taken. Its body has edges on the two cylinders' curve, and what
+/// is not read there yet says so: no volume, no face rows, no boolean on it. Two drills of one
+/// radius share a curve that crosses itself, which is refused by name.
 #[test]
-fn two_drills_that_really_cross_are_refused() {
-    let steps = vec![
-        Step::Cuboid {
-            size: [20.0, 20.0, 20.0],
-            at: nacre_kit::Anchor::Center([0.0, 0.0, 0.0]),
-        },
-        Step::Cylinder {
-            radius: 3.0,
-            height: 40.0,
-            at: CylAnchor::Center([0.0, 0.0, 0.0]),
-            axis: KitAxis::Z,
-        },
-        Step::Cylinder {
-            radius: 3.0,
-            height: 40.0,
-            at: CylAnchor::Center([0.0, 0.0, 0.0]),
-            axis: KitAxis::Z,
-        },
-        Step::Rotate {
-            src: ValueId(2),
-            axis: KitAxis::Y,
-            deg: 90.0,
-            pivot: Pivot::Origin,
-        },
-        Step::Boolean {
-            kind: nacre_kit::KitBool::Cut,
-            args: vec![ValueId(0), ValueId(1), ValueId(3)],
-        },
-    ];
-    let msg = err_of(steps);
+fn a_drill_across_a_bore_builds_and_two_of_one_radius_are_refused() {
+    let steps = |r: f64| {
+        vec![
+            Step::Cuboid {
+                size: [20.0, 20.0, 20.0],
+                at: nacre_kit::Anchor::Center([0.0, 0.0, 0.0]),
+            },
+            Step::Cylinder {
+                radius: 3.0,
+                height: 40.0,
+                at: CylAnchor::Center([0.0, 0.0, 0.0]),
+                axis: KitAxis::Z,
+            },
+            Step::Cylinder {
+                radius: r,
+                height: 40.0,
+                at: CylAnchor::Center([0.0, 0.0, 0.0]),
+                axis: KitAxis::X,
+            },
+            Step::Boolean {
+                kind: nacre_kit::KitBool::Cut,
+                args: vec![ValueId(0), ValueId(1), ValueId(2)],
+            },
+        ]
+    };
+    let msg = err_of(steps(3.0));
     assert!(msg.contains("cylinder_pair_contact"), "{msg}");
+
+    let out = build(&steps(2.0), None).expect("a thinner drill across the bore");
+    let val = out.values[3]
+        .as_ref()
+        .and_then(|v| v.as_solid())
+        .expect("a solid");
+    assert_eq!(val.bodies.len(), 1);
+    assert!(nacre::validate::validate(&out.model).is_empty());
+    let mesh = nacre::tess::tessellate(&out.model, &nacre::tess::TessConfig::default()).unwrap();
+    let got: f64 = out
+        .model
+        .reachable_from(&val.bodies)
+        .faces
+        .iter()
+        .flat_map(|f| &mesh.by_face[f])
+        .map(|&t| {
+            let [a, b, c] = mesh
+                .triangles
+                .get(t)
+                .vertices
+                .map(|v| mesh.vertices.get(v).pos);
+            let o = nacre::math::Point3::from_array([0.0; 3]);
+            (a - o).dot((b - o).cross(c - o)) / 6.0
+        })
+        .sum();
+    // The stretch both bores take: `∫ 2√(4 − y²)·2√(9 − y²) dy`, summed over `t` in `y = 2 sin t`.
+    let n = 4000;
+    let dt = PI / f64::from(n);
+    let both: f64 = (0..n)
+        .map(|i| (f64::from(i) + 0.5) * dt - PI / 2.0)
+        .map(|t| 16.0 * t.cos().powi(2) * (9.0 - 4.0 * t.sin().powi(2)).sqrt() * dt)
+        .sum();
+    let want = 8000.0 - 20.0 * PI * (9.0 + 4.0) + both;
+    assert!((got - want).abs() < 1e-3 * want, "got {got}, want {want}");
+
+    assert!(val.volume(&out.model).is_err());
+    assert!(out.faces_of(ValueId(3)).is_none());
+    let mut again = steps(2.0);
+    again.push(Step::Cylinder {
+        radius: 1.0,
+        height: 40.0,
+        at: CylAnchor::Center([8.0, 8.0, 0.0]),
+        axis: KitAxis::Z,
+    });
+    again.push(Step::Boolean {
+        kind: nacre_kit::KitBool::Cut,
+        args: vec![ValueId(3), ValueId(4)],
+    });
+    let msg = err_of(again);
+    assert!(msg.contains("cylinder_pair_edge"), "{msg}");
 }
 
 /// A rectangle with a fillet on **one** corner only — the rest square.

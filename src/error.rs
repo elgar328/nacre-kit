@@ -250,11 +250,14 @@ fn reason_sentence(what: &str) -> Option<&'static str> {
              cutting that side beside a cylinder of another direction"
         }
         "cylinder_pair_contact" => {
-            "two cylinders may touch or overlap — booleans that \
-             meet a second cylinder are not built yet"
+            "two cylinders may touch, or cross in a way not built yet — one passing clean through \
+             the other's side builds; not built are two of equal radius with crossing axes, two \
+             that run parallel, and a crossing that the plane of a flat face cuts, even where the \
+             face itself is far from it"
         }
         "cylinder_pair_edge" => {
-            "a body has a corner where two arcs meet — booleans on such a body are not built yet; \
+            "a body has an edge where two of its cylinders meet — two arcs of a sketch meeting at \
+             a corner, or a hole crossing another — and booleans on such a body are not built yet; \
              a straight step between the arcs builds"
         }
         "cylinder_gate_undecided" => {

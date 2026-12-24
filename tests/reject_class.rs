@@ -274,12 +274,12 @@ fn every_reason_sentence_is_pinned() {
         (
             "cylinder_pair_contact",
             RejectClass::NotSupported,
-            "the kernel does not build this — two cylinders may touch or overlap — booleans that meet a second cylinder are not built yet [cylinder_pair_contact]",
+            "the kernel does not build this — two cylinders may touch, or cross in a way not built yet — one passing clean through the other's side builds; not built are two of equal radius with crossing axes, two that run parallel, and a crossing that the plane of a flat face cuts, even where the face itself is far from it [cylinder_pair_contact]",
         ),
         (
             "cylinder_pair_edge",
             RejectClass::NotSupported,
-            "the kernel does not build this — a body has a corner where two arcs meet — booleans on such a body are not built yet; a straight step between the arcs builds [cylinder_pair_edge]",
+            "the kernel does not build this — a body has an edge where two of its cylinders meet — two arcs of a sketch meeting at a corner, or a hole crossing another — and booleans on such a body are not built yet; a straight step between the arcs builds [cylinder_pair_edge]",
         ),
         (
             "cylinder_gate_undecided",
