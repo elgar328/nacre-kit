@@ -37,6 +37,7 @@ fn volume_of(steps: Vec<Step>, i: usize) -> f64 {
         .and_then(|v| v.as_solid())
         .expect("a solid")
         .volume(&out.model)
+        .unwrap()
 }
 
 fn err_of(steps: Vec<Step>) -> String {
@@ -71,9 +72,9 @@ fn holes_and_islands_come_from_nesting() {
     assert_eq!(val.body_count(), 2, "outer-with-hole, and the island");
     let want = ((400.0 - 144.0) + 16.0) * 2.0;
     assert!(
-        (val.volume(&out.model) - want).abs() < 1e-9,
+        (val.volume(&out.model).unwrap() - want).abs() < 1e-9,
         "got {}, want {want}",
-        val.volume(&out.model)
+        val.volume(&out.model).unwrap()
     );
 }
 
@@ -285,7 +286,7 @@ fn a_sketch_is_reused_without_copies() {
             .as_ref()
             .and_then(|v| v.as_solid())
             .expect("solid");
-        assert!((v.volume(&out.model) - want).abs() < 1e-9);
+        assert!((v.volume(&out.model).unwrap() - want).abs() < 1e-9);
     }
 }
 

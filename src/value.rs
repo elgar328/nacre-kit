@@ -24,11 +24,12 @@ impl SolidValue {
     }
 
     /// Total volume across bodies — a *report* number (f64 mass properties), meaningful
-    /// because the bodies are disjoint.
-    pub fn volume(&self, model: &Model) -> f64 {
+    /// because the bodies are disjoint. An error where one of them has no volume to report: a sum
+    /// short of a body is a number that says something false.
+    pub fn volume(&self, model: &Model) -> Result<f64, nacre::props::PropsError> {
         self.bodies
             .iter()
-            .map(|&s| nacre::props::mass_props(model, s).map_or(0.0, |p| p.volume))
+            .map(|&s| nacre::props::mass_props(model, s).map(|p| p.volume))
             .sum()
     }
 }

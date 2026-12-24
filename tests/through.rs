@@ -80,9 +80,9 @@ fn a_through_plane_carries_a_sketch() {
         .and_then(|v| v.as_solid())
         .expect("solid");
     assert!(
-        (val.volume(&out.model) - 1.0).abs() < 1e-9,
+        (val.volume(&out.model).unwrap() - 1.0).abs() < 1e-9,
         "a 1×1×1 prism on the tilted plane, got {}",
-        val.volume(&out.model)
+        val.volume(&out.model).unwrap()
     );
 }
 
@@ -233,9 +233,9 @@ fn named_vertices_beat_rounded_coordinates() {
         .expect("solid");
     assert_eq!(fused.body_count(), 1, "the boss merged onto the body");
     assert!(
-        (fused.volume(&out.model) - 8.25).abs() < 1e-6,
+        (fused.volume(&out.model).unwrap() - 8.25).abs() < 1e-6,
         "cube 8 + boss 0.25, got {}",
-        fused.volume(&out.model)
+        fused.volume(&out.model).unwrap()
     );
 }
 
@@ -314,7 +314,7 @@ fn a_through_plane_extrudes_backward_too() {
             .as_ref()
             .and_then(|v| v.as_solid())
             .expect("solid");
-        (v.bodies.len(), v.volume(&out.model))
+        (v.bodies.len(), v.volume(&out.model).unwrap())
     };
     for (i, want) in [(3, (1, 1.0)), (4, (1, 1.0)), (5, (1, 2.0))] {
         let (n, v) = vol(i);

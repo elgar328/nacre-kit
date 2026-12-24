@@ -44,6 +44,7 @@ fn volume(out: &nacre_kit::BuildOutput, i: usize) -> f64 {
         .and_then(|v| v.as_solid())
         .expect("a solid")
         .volume(&out.model)
+        .unwrap()
 }
 
 fn err_val(steps: Vec<Step>) -> KitError {
@@ -485,7 +486,7 @@ fn a_filleted_profile_extrudes_across_its_plane() {
         .expect("a solid");
     assert_eq!(val.bodies.len(), 1, "one prism, not two halves");
     let want = (400.0 - 4.0 * (4.0 - PI)) * 10.0;
-    let got = val.volume(&out.model);
+    let got = val.volume(&out.model).unwrap();
     assert!((got - want).abs() < 1e-9, "got {got}, want {want}");
     // It straddles the sketch plane, which is what the range asked for.
     let (a, b) = nacre::props::bounds(&out.model, val.bodies[0]).expect("bounds");
@@ -700,7 +701,7 @@ fn a_drill_crosses_a_filleted_plate() {
         .expect("a solid");
     assert_eq!(val.bodies.len(), 1, "one plate with a hole through it");
     let want = (400.0 - 4.0 * (25.0 - 25.0 * PI / 4.0)) * 8.0 - PI * 3.5 * 3.5 * 20.0;
-    let got = val.volume(&out.model);
+    let got = val.volume(&out.model).unwrap();
     assert!((got - want).abs() < 1e-9, "got {got}, want {want}");
 }
 
@@ -815,7 +816,7 @@ fn a_thick_drill_crosses_a_filleted_plate() {
         let cap = r * r * (half / r).acos() - half * (r * r - half * half).sqrt();
         let want =
             (400.0 - 4.0 * f * f + PI * f * f) * 2.0 * half - (PI * r * r - 2.0 * cap) * 20.0;
-        let got = val.volume(&out.model);
+        let got = val.volume(&out.model).unwrap();
         assert!(
             (got - want).abs() < 1e-9,
             "fillet {f}: got {got}, want {want}"
@@ -875,7 +876,7 @@ fn a_drill_touching_both_caps_cuts_the_plate_in_two() {
         .expect("a solid");
     assert_eq!(val.bodies.len(), 2, "the drill cuts the plate in two");
     let want = 20.0 * 20.0 * 8.0 - PI * 16.0 * 20.0;
-    let got = val.volume(&out.model);
+    let got = val.volume(&out.model).unwrap();
     assert!((got - want).abs() < 1e-9, "got {got}, want {want}");
 }
 
@@ -1000,7 +1001,7 @@ fn a_tangency_at_the_slab_wall_is_not_a_crossing() {
         nacre::validate::validate(&out.model)
     );
     // No closed form for a bicylinder minus a slab; the frozen volume is the oracle.
-    let got = val.volume(&out.model);
+    let got = val.volume(&out.model).unwrap();
     assert!((got - 88_813.846_390_764_46).abs() < 1e-9, "{got}");
 }
 

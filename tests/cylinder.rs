@@ -31,6 +31,7 @@ fn vol(out: &nacre_kit::BuildOutput, i: u32) -> f64 {
         .and_then(|v| v.as_solid())
         .expect("a solid value")
         .volume(&out.model)
+        .unwrap()
 }
 
 const PI: f64 = std::f64::consts::PI;

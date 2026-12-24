@@ -82,7 +82,10 @@ fn a_reference_survives_a_later_upstream_reuse() {
         .as_ref()
         .and_then(|v| v.as_solid())
         .expect("solid");
-    assert!((padded.volume(&out.model) - 33.0).abs() < 1e-9, "32 + boss");
+    assert!(
+        (padded.volume(&out.model).unwrap() - 33.0).abs() < 1e-9,
+        "32 + boss"
+    );
     let (_, hi) = nacre::props::bounds(&out.model, padded.bodies[0]).expect("bounds");
     assert!(
         (hi.as_array()[2] - 8.0).abs() < 1e-12,
@@ -93,7 +96,10 @@ fn a_reference_survives_a_later_upstream_reuse() {
         .as_ref()
         .and_then(|v| v.as_solid())
         .expect("solid");
-    assert!((moved.volume(&out.model) - 32.0).abs() < 1e-9, "unpadded");
+    assert!(
+        (moved.volume(&out.model).unwrap() - 32.0).abs() < 1e-9,
+        "unpadded"
+    );
 }
 
 /// The same counterexample, vertex edition: a `through` plane over production
@@ -143,7 +149,7 @@ fn a_through_plane_survives_the_owners_consumption() {
         .and_then(|v| v.as_solid())
         .expect("solid");
     assert!(
-        (prism.volume(&out.model) - 1.0).abs() < 1e-9,
+        (prism.volume(&out.model).unwrap() - 1.0).abs() < 1e-9,
         "a 1×1×1 prism on the named plane"
     );
 }

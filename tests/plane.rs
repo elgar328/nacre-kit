@@ -38,6 +38,7 @@ fn volume_of(steps: &[Step], i: usize) -> f64 {
         .and_then(|v| v.as_solid())
         .expect("a solid")
         .volume(&out.model)
+        .unwrap()
 }
 
 fn err_of(steps: &[Step]) -> String {
@@ -91,7 +92,7 @@ fn moved_and_tilted_planes_carry_sketches() {
         .as_ref()
         .and_then(|v| v.as_solid())
         .expect("solid");
-    assert!((val.volume(&out.model) - 24.0).abs() < 1e-9);
+    assert!((val.volume(&out.model).unwrap() - 24.0).abs() < 1e-9);
     let (lo, hi) = nacre::props::bounds(&out.model, val.bodies[0]).expect("bounds");
     assert!(
         (lo.as_array()[2] - 5.0).abs() < 1e-12 && (hi.as_array()[2] - 7.0).abs() < 1e-12,

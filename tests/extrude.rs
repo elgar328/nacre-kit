@@ -40,7 +40,7 @@ fn bounds_of(plane: WorldPlane, dist: f64) -> ([f64; 3], [f64; 3]) {
         .and_then(|v| v.as_solid())
         .expect("a solid");
     assert!(
-        (val.volume(&out.model) - 12.0).abs() < 1e-9,
+        (val.volume(&out.model).unwrap() - 12.0).abs() < 1e-9,
         "a 4×3/2 triangle, 2 deep"
     );
     let (lo, hi) = nacre::props::bounds(&out.model, val.bodies[0]).expect("bounds");
@@ -127,7 +127,10 @@ fn both_directions_share_the_plane() {
         .and_then(|v| v.as_solid())
         .expect("solid");
     assert_eq!(val.body_count(), 1, "the halves merge across z = 0");
-    assert!((val.volume(&out.model) - 10.0).abs() < 1e-9, "4×1.5 + 4×1");
+    assert!(
+        (val.volume(&out.model).unwrap() - 10.0).abs() < 1e-9,
+        "4×1.5 + 4×1"
+    );
     // The sketch itself is reused with no copies at all — the only copies are the
     // fuse step's eager per-consumption ones (prefix-stability's flat price).
     assert_eq!(out.auto_copies, vec![3, 3]);
@@ -150,7 +153,10 @@ fn a_two_sided_extrude_straddles_the_plane() {
         .and_then(|v| v.as_solid())
         .expect("solid");
     assert_eq!(val.body_count(), 1, "the halves fuse across the plane");
-    assert!((val.volume(&out.model) - 18.0).abs() < 1e-9, "6 × (1 + 2)");
+    assert!(
+        (val.volume(&out.model).unwrap() - 18.0).abs() < 1e-9,
+        "6 × (1 + 2)"
+    );
     let (lo, hi) = nacre::props::bounds(&out.model, val.bodies[0]).expect("bounds");
     assert_close(lo.as_array(), [0.0, 0.0, -1.0], "lo");
     assert_close(hi.as_array(), [4.0, 3.0, 2.0], "hi");
@@ -189,7 +195,7 @@ fn islands_survive_a_two_sided_extrude() {
         "outer-with-hole and island, one body each"
     );
     let want = ((400.0 - 144.0) + 16.0) * 2.0;
-    assert!((val.volume(&out.model) - want).abs() < 1e-9);
+    assert!((val.volume(&out.model).unwrap() - want).abs() < 1e-9);
 }
 
 /// **A range says where the sketch starts and how far it sweeps.** It is **one** sweep
@@ -222,9 +228,9 @@ fn a_range_need_not_straddle_its_plane() {
         assert_eq!(val.bodies.len(), 1, "({lo}, {hi}): one island, one prism");
         let want = 6.0 * (hi - lo);
         assert!(
-            (val.volume(&out.model) - want).abs() < 1e-9,
+            (val.volume(&out.model).unwrap() - want).abs() < 1e-9,
             "({lo}, {hi}): got {}, want {want}",
-            val.volume(&out.model)
+            val.volume(&out.model).unwrap()
         );
         // The 4×3 triangle's footprint stays put; the range is where it stands in z.
         let (a, b) = nacre::props::bounds(&out.model, val.bodies[0]).expect("bounds");

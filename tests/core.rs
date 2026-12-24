@@ -24,6 +24,7 @@ fn vol(out: &nacre_kit::BuildOutput, i: u32) -> f64 {
         .and_then(|v| v.as_solid())
         .expect("a solid value")
         .volume(&out.model)
+        .unwrap()
 }
 
 fn bodies(out: &nacre_kit::BuildOutput, i: u32) -> usize {
@@ -296,8 +297,8 @@ fn the_same_steps_build_the_same_model() {
                 let (x, y) = (x.as_solid().expect("solid"), y.as_solid().expect("solid"));
                 assert_eq!(x.body_count(), y.body_count(), "value {i}");
                 assert_eq!(
-                    x.volume(&a.model).to_bits(),
-                    y.volume(&b.model).to_bits(),
+                    x.volume(&a.model).unwrap().to_bits(),
+                    y.volume(&b.model).unwrap().to_bits(),
                     "value {i} volume, bit for bit"
                 );
             }

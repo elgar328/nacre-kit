@@ -78,7 +78,10 @@ fn a_pad_adds_a_boss_on_the_face() {
     ];
     let out = build(&steps, None).expect("build");
     let val = solid_at(&out, 2);
-    assert!((val.volume(&out.model) - 33.0).abs() < 1e-9, "32 + 1 boss");
+    assert!(
+        (val.volume(&out.model).unwrap() - 33.0).abs() < 1e-9,
+        "32 + 1 boss"
+    );
     let (lo, hi) = nacre::props::bounds(&out.model, val.bodies[0]).expect("bounds");
     assert!(
         (hi.as_array()[2] - 3.0).abs() < 1e-12 && lo.as_array()[2] == 0.0,
@@ -113,7 +116,7 @@ fn a_pocket_carves_and_a_deep_one_cuts_through() {
     ];
     let out = build(&steps, None).expect("build");
     assert!(
-        (solid_at(&out, 2).volume(&out.model) - 31.0).abs() < 1e-9,
+        (solid_at(&out, 2).volume(&out.model).unwrap() - 31.0).abs() < 1e-9,
         "32 − 1"
     );
 
@@ -130,7 +133,10 @@ fn a_pocket_carves_and_a_deep_one_cuts_through() {
     let out = build(&steps, None).expect("a through-pocket builds");
     let v = solid_at(&out, 2);
     assert_eq!(v.bodies.len(), 1);
-    assert!((v.volume(&out.model) - 30.0).abs() < 1e-9, "32 − 1×1×2");
+    assert!(
+        (v.volume(&out.model).unwrap() - 30.0).abs() < 1e-9,
+        "32 − 1×1×2"
+    );
 }
 
 /// A footprint that never reaches the face, and a face that is not flat — two premises
@@ -346,11 +352,14 @@ fn a_pad_survives_the_automatic_copy() {
         "eager: one copy per consumption (pad, then translate)"
     );
     let padded = solid_at(&out, 2);
-    assert!((padded.volume(&out.model) - 33.0).abs() < 1e-9);
+    assert!((padded.volume(&out.model).unwrap() - 33.0).abs() < 1e-9);
     let (_, hi) = nacre::props::bounds(&out.model, padded.bodies[0]).expect("bounds");
     assert!((hi.as_array()[2] - 3.0).abs() < 1e-12, "the boss is on top");
     let moved = solid_at(&out, 3);
-    assert!((moved.volume(&out.model) - 32.0).abs() < 1e-9, "unpadded");
+    assert!(
+        (moved.volume(&out.model).unwrap() - 32.0).abs() < 1e-9,
+        "unpadded"
+    );
     let (lo, _) = nacre::props::bounds(&out.model, moved.bodies[0]).expect("bounds");
     assert!((lo.as_array()[2] - 10.0).abs() < 1e-12, "and translated");
 }
@@ -379,8 +388,8 @@ fn two_pads_on_one_value() {
     ];
     let out = build(&steps, None).expect("build");
     assert_eq!(out.auto_copies.len(), 2, "eager: one copy per pad");
-    assert!((solid_at(&out, 2).volume(&out.model) - 33.0).abs() < 1e-9);
-    assert!((solid_at(&out, 3).volume(&out.model) - 34.0).abs() < 1e-9);
+    assert!((solid_at(&out, 2).volume(&out.model).unwrap() - 33.0).abs() < 1e-9);
+    assert!((solid_at(&out, 3).volume(&out.model).unwrap() - 34.0).abs() < 1e-9);
     for (i, want_top) in [(2usize, 3.0), (3, 4.0)] {
         let (_, hi) =
             nacre::props::bounds(&out.model, solid_at(&out, i).bodies[0]).expect("bounds");
@@ -481,7 +490,11 @@ fn a_pocket_that_severs_its_body_keeps_every_piece() {
     let mut vols: Vec<f64> = v
         .bodies
         .iter()
-        .map(|&b| nacre_kit::SolidValue { bodies: vec![b] }.volume(&out.model))
+        .map(|&b| {
+            nacre_kit::SolidValue { bodies: vec![b] }
+                .volume(&out.model)
+                .unwrap()
+        })
         .collect();
     vols.sort_by(f64::total_cmp);
     assert_eq!(vols.len(), 2, "both sides of the cut: {vols:?}");
