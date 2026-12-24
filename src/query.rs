@@ -164,10 +164,8 @@ impl BuildOutput {
     }
 
     /// The faces of a solid value, in the kernel's walk order. `None` when the value
-    /// is missing or not a solid — or when a face of it refuses its properties: a face
-    /// with an edge where one cylinder crosses another does
-    /// ([`nacre::props::PropsError::UnsupportedBoundary`]), and then the whole value has
-    /// no rows, since a list short of a face would read as all of them.
+    /// is missing or not a solid — or when a face of it refuses its properties, and then
+    /// the whole value has no rows, since a list short of a face would read as all of them.
     pub fn faces_of(&self, id: ValueId) -> Option<Vec<FaceInfo>> {
         let v = self.values.get(id.0 as usize)?.as_ref()?.as_solid()?;
         let mut out = Vec::new();

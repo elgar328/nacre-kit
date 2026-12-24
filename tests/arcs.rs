@@ -708,8 +708,8 @@ fn a_drill_crosses_a_filleted_plate() {
 /// **The other half of that rule: two bores that really cross at one block's centre** — their axes
 /// meet, so along the common perpendicular both reaches sit on the same base and no direction
 /// separates them. A thinner drill across the bore builds: what it takes is its own rod less the
-/// stretch the bore had already taken. Its body has edges on the two cylinders' curve, and what
-/// is not read there yet says so: no volume, no face rows, no boolean on it. Two drills of one
+/// stretch the bore had already taken. Its body has edges on the two cylinders' curve: it has its
+/// volume and a row for every face, and no boolean takes it yet. Two drills of one
 /// radius share a curve that crosses itself, which is refused by name.
 #[test]
 fn a_drill_across_a_bore_builds_and_two_of_one_radius_are_refused() {
@@ -774,8 +774,11 @@ fn a_drill_across_a_bore_builds_and_two_of_one_radius_are_refused() {
     let want = 8000.0 - 20.0 * PI * (9.0 + 4.0) + both;
     assert!((got - want).abs() < 1e-3 * want, "got {got}, want {want}");
 
-    assert!(val.volume(&out.model).is_err());
-    assert!(out.faces_of(ValueId(3)).is_none());
+    let volume = val.volume(&out.model).unwrap();
+    assert!((volume - want).abs() < 1e-10, "got {volume}, want {want}");
+    // The six sides, and what is left of the two bores: the thicker one whole, the thinner in two.
+    let rows = out.faces_of(ValueId(3)).expect("a row for every face");
+    assert_eq!(rows.len(), 9);
     let mut again = steps(2.0);
     again.push(Step::Cylinder {
         radius: 1.0,
