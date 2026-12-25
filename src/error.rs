@@ -251,9 +251,8 @@ fn reason_sentence(what: &str) -> Option<&'static str> {
         }
         "cylinder_pair_contact" => {
             "two cylinders may touch, or cross in a way not built yet — one passing clean through \
-             the other's side builds; not built are two of equal radius with crossing axes, two \
-             that run parallel, and a crossing that the plane of a flat face cuts, even where the \
-             face itself is far from it"
+             the other's side builds; not built are two that run parallel, and a crossing that the \
+             plane of a flat face cuts, even where the face itself is far from it"
         }
         "cylinder_pair_edge" => {
             "a body has an edge where two of its cylinders meet — two arcs of a sketch meeting at \

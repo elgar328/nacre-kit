@@ -707,12 +707,12 @@ fn a_drill_crosses_a_filleted_plate() {
 
 /// **The other half of that rule: two bores that really cross at one block's centre** — their axes
 /// meet, so along the common perpendicular both reaches sit on the same base and no direction
-/// separates them. A thinner drill across the bore builds: what it takes is its own rod less the
-/// stretch the bore had already taken. Its body has edges on the two cylinders' curve: it has its
-/// volume and a row for every face, and no boolean takes it yet. Two drills of one
-/// radius share a curve that crosses itself, which is refused by name.
+/// separates them. A drill across the bore builds, thinner than it or as thick: what it takes is its
+/// own rod less the stretch the bore had already taken. Two of one radius share a curve that crosses
+/// itself, and the four walls left meet at its two points. The body has edges on the two cylinders'
+/// curve: it has its volume and a row for every face, and no boolean takes it yet.
 #[test]
-fn a_drill_across_a_bore_builds_and_two_of_one_radius_are_refused() {
+fn a_drill_across_a_bore_builds_thinner_than_it_or_as_thick() {
     let steps = |r: f64| {
         vec![
             Step::Cuboid {
@@ -737,61 +737,74 @@ fn a_drill_across_a_bore_builds_and_two_of_one_radius_are_refused() {
             },
         ]
     };
-    let msg = err_of(steps(3.0));
-    assert!(msg.contains("cylinder_pair_contact"), "{msg}");
+    for (r, faces) in [(2.0, 9), (3.0, 10)] {
+        let out = build(&steps(r), None).expect("a drill across the bore");
+        let val = out.values[3]
+            .as_ref()
+            .and_then(|v| v.as_solid())
+            .expect("a solid");
+        assert_eq!(val.bodies.len(), 1);
+        assert!(nacre::validate::validate(&out.model).is_empty());
+        let mesh =
+            nacre::tess::tessellate(&out.model, &nacre::tess::TessConfig::default()).unwrap();
+        let got: f64 = out
+            .model
+            .reachable_from(&val.bodies)
+            .faces
+            .iter()
+            .flat_map(|f| &mesh.by_face[f])
+            .map(|&t| {
+                let [a, b, c] = mesh
+                    .triangles
+                    .get(t)
+                    .vertices
+                    .map(|v| mesh.vertices.get(v).pos);
+                let o = nacre::math::Point3::from_array([0.0; 3]);
+                (a - o).dot((b - o).cross(c - o)) / 6.0
+            })
+            .sum();
+        // The stretch both bores take: `∫ 2√(r² − y²)·2√(9 − y²) dy`, summed over `t` in `y = r sin t`.
+        let n = 4000;
+        let dt = PI / f64::from(n);
+        let both: f64 = (0..n)
+            .map(|i| (f64::from(i) + 0.5) * dt - PI / 2.0)
+            .map(|t| 4.0 * (r * t.cos()).powi(2) * (9.0 - (r * t.sin()).powi(2)).sqrt() * dt)
+            .sum();
+        if r == 3.0 {
+            assert!((both - 16.0 * 27.0 / 3.0).abs() < 1e-10, "got {both}");
+        }
+        let want = 8000.0 - 20.0 * PI * (9.0 + r * r) + both;
+        assert!((got - want).abs() < 1e-3 * want, "got {got}, want {want}");
 
-    let out = build(&steps(2.0), None).expect("a thinner drill across the bore");
-    let val = out.values[3]
-        .as_ref()
-        .and_then(|v| v.as_solid())
-        .expect("a solid");
-    assert_eq!(val.bodies.len(), 1);
-    assert!(nacre::validate::validate(&out.model).is_empty());
-    let mesh = nacre::tess::tessellate(&out.model, &nacre::tess::TessConfig::default()).unwrap();
-    let got: f64 = out
-        .model
-        .reachable_from(&val.bodies)
-        .faces
-        .iter()
-        .flat_map(|f| &mesh.by_face[f])
-        .map(|&t| {
-            let [a, b, c] = mesh
-                .triangles
-                .get(t)
-                .vertices
-                .map(|v| mesh.vertices.get(v).pos);
-            let o = nacre::math::Point3::from_array([0.0; 3]);
-            (a - o).dot((b - o).cross(c - o)) / 6.0
-        })
-        .sum();
-    // The stretch both bores take: `∫ 2√(4 − y²)·2√(9 − y²) dy`, summed over `t` in `y = 2 sin t`.
-    let n = 4000;
-    let dt = PI / f64::from(n);
-    let both: f64 = (0..n)
-        .map(|i| (f64::from(i) + 0.5) * dt - PI / 2.0)
-        .map(|t| 16.0 * t.cos().powi(2) * (9.0 - 4.0 * t.sin().powi(2)).sqrt() * dt)
-        .sum();
-    let want = 8000.0 - 20.0 * PI * (9.0 + 4.0) + both;
-    assert!((got - want).abs() < 1e-3 * want, "got {got}, want {want}");
-
-    let volume = val.volume(&out.model).unwrap();
-    assert!((volume - want).abs() < 1e-10, "got {volume}, want {want}");
-    // The six sides, and what is left of the two bores: the thicker one whole, the thinner in two.
-    let rows = out.faces_of(ValueId(3)).expect("a row for every face");
-    assert_eq!(rows.len(), 9);
-    let mut again = steps(2.0);
-    again.push(Step::Cylinder {
-        radius: 1.0,
-        height: 40.0,
-        at: CylAnchor::Center([8.0, 8.0, 0.0]),
-        axis: KitAxis::Z,
-    });
-    again.push(Step::Boolean {
-        kind: nacre_kit::KitBool::Cut,
-        args: vec![ValueId(3), ValueId(4)],
-    });
-    let msg = err_of(again);
-    assert!(msg.contains("cylinder_pair_edge"), "{msg}");
+        let volume = val.volume(&out.model).unwrap();
+        assert!((volume - want).abs() < 1e-10, "got {volume}, want {want}");
+        // The six sides, and what is left of the two bores: a thicker one whole, any other in two.
+        let rows = out.faces_of(ValueId(3)).expect("a row for every face");
+        assert_eq!(rows.len(), faces);
+        // The two points a curve of equal radii crosses itself at; a thinner drill's has neither.
+        let vertices = out.vertices_of(ValueId(3)).expect("vertices");
+        let crossings = vertices
+            .iter()
+            .filter(|v| {
+                let [x, y, z] = v.at;
+                x.abs() < 1e-12 && (y.abs() - 3.0).abs() < 1e-12 && z.abs() < 1e-12
+            })
+            .count();
+        assert_eq!(crossings, if r == 3.0 { 2 } else { 0 });
+        let mut again = steps(r);
+        again.push(Step::Cylinder {
+            radius: 1.0,
+            height: 40.0,
+            at: CylAnchor::Center([8.0, 8.0, 0.0]),
+            axis: KitAxis::Z,
+        });
+        again.push(Step::Boolean {
+            kind: nacre_kit::KitBool::Cut,
+            args: vec![ValueId(3), ValueId(4)],
+        });
+        let msg = err_of(again);
+        assert!(msg.contains("cylinder_pair_edge"), "{msg}");
+    }
 }
 
 /// A rectangle with a fillet on **one** corner only — the rest square.
