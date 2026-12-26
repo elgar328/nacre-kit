@@ -269,12 +269,12 @@ fn every_reason_sentence_is_pinned() {
         (
             "oblique_cylinder_cut",
             RejectClass::NotSupported,
-            "the kernel does not build this — a flat face's plane meets a cylinder's side in a way not built yet — for example touching a curved edge of that side (a rim, the edge of a hole in it, or the ellipse a slanted cut left) at a single point or a corner of it from inside, or a slanted face cutting that side beside a cylinder of another direction [oblique_cylinder_cut]",
+            "the kernel does not build this — a flat face's plane meets a cylinder's side in a way not built yet — for example touching a curved edge of that side (a rim, the edge of a hole in it, or the ellipse a slanted cut left) at a single point or a corner of it from inside [oblique_cylinder_cut]",
         ),
         (
             "cylinder_pair_contact",
             RejectClass::NotSupported,
-            "the kernel does not build this — two cylinders may touch, or cross in a way not built yet — one passing clean through the other's side builds; not built are two that run parallel, and a crossing that the plane of a flat face cuts, even where the face itself is far from it [cylinder_pair_contact]",
+            "the kernel does not build this — two cylinders may touch, or cross in a way not built yet — one passing through the other's side builds, also where a flat face cuts the curve they share; not built are two that run parallel, two whose sides only touch, and a shared curve through a point on the planes of two flat faces, even where the faces themselves are far from it [cylinder_pair_contact]",
         ),
         (
             "cylinder_pair_edge",

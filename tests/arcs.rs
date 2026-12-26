@@ -887,25 +887,67 @@ fn a_thick_drill_crosses_a_filleted_plate() {
     }
 }
 
-/// **And where it stops.**
-///
-/// A fillet `f` puts its corner arc at `y ∈ [10 − f, 10]`, and the drill's rulings sit at
-/// `|y| = √(r² − h²)`, which is always **nearer the axis than `r`**. So an arc that reaches a
-/// ruling is inside the drill's own reach, and the *pair* rule refuses the pair before any
-/// arrangement runs: `f = 6, 7, 8` all stop there, and `f = 5` — whose arc stays at `y ≥ 5` —
-/// builds (the test above). That is why the arrangement's own check is a **backstop**: with the
-/// question asked about the arc rather than the whole circle, nothing end-to-end reaches it.
+/// **A fillet that reaches the drill is cut by it.** A fillet `f` puts its corner arc at
+/// `y ∈ [10 − f, 10]`, and the drill reaches `|y| = 4.5`: with `f = 6, 7, 8` the drill's side runs
+/// into the arc walls, and the plate's caps cut the curve the two cylinders share. The drill is
+/// thicker than the plate, so two bodies are left either way.
 #[test]
-fn a_fillet_that_really_reaches_the_drill_is_refused_by_the_pair_rule() {
-    let case = |profile: PenPath, r: f64| -> String { err_of(drill_through(profile, r)) };
+fn a_drill_that_runs_into_a_fillet_takes_part_of_its_wall() {
+    let (half, r) = (4.0, 4.5);
+    let check = |profile: PenPath, f: f64, corners: f64| {
+        let out = out_of(&drill_through(profile, r));
+        let val = solid_at(&out, 4);
+        assert_eq!(val.bodies.len(), 2, "fillet {f}: the plate falls in two");
+        assert_eq!(nacre::validate::validate(&out.model), vec![], "fillet {f}");
+        let plate = (400.0 - corners * f * f * (1.0 - PI / 4.0)) * 2.0 * half;
+        let want = plate - drilled_from_filleted(half, r, f, corners);
+        let got = val.volume(&out.model).unwrap();
+        assert!(
+            (got - want).abs() < 1e-9,
+            "fillet {f}: got {got}, want {want}"
+        );
+    };
     for f in [6.0, 7.0, 8.0] {
-        let msg = case(rounded_rect_at(-10.0, -10.0, 20.0, 20.0, f), 4.5);
-        assert!(msg.contains("cylinder_pair_contact"), "fillet {f}: {msg}");
+        check(rounded_rect_at(-10.0, -10.0, 20.0, 20.0, f), f, 4.0);
     }
-    // One fillet, at the corner furthest from the drill: its arc reaches no further than the four
-    // do, so the same rule speaks.
-    let msg = case(one_filleted_corner(-10.0, -10.0, 20.0, 20.0, 8.0), 4.5);
-    assert!(msg.contains("cylinder_pair_contact"), "{msg}");
+    check(one_filleted_corner(-10.0, -10.0, 20.0, 20.0, 8.0), 8.0, 1.0);
+}
+
+/// What a drill of radius `r` along `x` takes from a 20 × 20 plate `2·half` thick whose corners
+/// (`corners` of the four) are filleted by `f`, by quadrature over the drill's own disk: at the
+/// offset `y = r·sin t` the drill is `2·min(half, r·cos t)` high and the plate `20` wide less what
+/// the fillets on that side take. Each fillet takes the same from the drill, whichever corner it is.
+fn drilled_from_filleted(half: f64, r: f64, f: f64, corners: f64) -> f64 {
+    let at = |t: f64| {
+        let y = r * t.sin();
+        let into = (y - (10.0 - f)).max(0.0);
+        let taken = f - (f * f - into * into).sqrt();
+        // The two offsets `±y` together.
+        2.0 * half.min(r * t.cos()) * (2.0 * 20.0 - corners * taken) * r * t.cos()
+    };
+    // The integrand is smooth between the offsets where the drill leaves the caps and where the
+    // fillet begins.
+    let mut knots = vec![0.0, PI / 2.0];
+    knots.extend((half < r).then(|| (half / r).acos()));
+    knots.extend((10.0 - f < r).then(|| ((10.0 - f) / r).asin()));
+    knots.sort_by(f64::total_cmp);
+    let simpson = |a: f64, b: f64| {
+        let n = 2000;
+        let h = (b - a) / f64::from(n);
+        let inner: f64 = (1..n)
+            .map(|k| at(a + f64::from(k) * h) * if k % 2 == 1 { 4.0 } else { 2.0 })
+            .sum();
+        (at(a) + inner + at(b)) * h / 3.0
+    };
+    knots.windows(2).map(|w| simpson(w[0], w[1])).sum()
+}
+
+/// The solid value `i` holds.
+fn solid_at(out: &nacre_kit::BuildOutput, i: usize) -> &nacre_kit::SolidValue {
+    out.values[i]
+        .as_ref()
+        .and_then(|v| v.as_solid())
+        .expect("a solid")
 }
 
 /// **A drill exactly as wide as the plate is thick cuts it in two.** The drill touches both caps
@@ -971,21 +1013,22 @@ fn drill_through(profile: PenPath, r: f64) -> Vec<Step> {
     ]
 }
 
-/// **The far side of the pair rule.** A drill wide enough to reach the fillets is still refused
-/// by the pair rule, as it must be — at a half-thickness of `6` an `r = 5.9` drill reaches
-/// `y ∈ [−5.9, 5.9]` and the fillets start at `y = 5`, so nothing separates them and nothing may.
+/// **A drill inside the plate that reaches its fillets.** At a half-thickness of `6` an `r = 5.9`
+/// drill stays under both caps and reaches `y = ±5.9`, past where the fillets start at `y = ±5`: the
+/// hole's mouths run from the flat walls onto the arc walls, and the plate stays one body.
 #[test]
-fn a_drill_that_reaches_the_fillets_is_refused() {
+fn a_drill_that_reaches_the_fillets_leaves_one_body() {
+    let (half, r, f) = (6.0, 5.9, 5.0);
     let steps = vec![
         sketch(vec![Path::Pen(rounded_rect_at(
-            -10.0, -10.0, 20.0, 20.0, 5.0,
+            -10.0, -10.0, 20.0, 20.0, f,
         ))]),
         Step::Extrude {
             sketch: ValueId(0),
-            dist: Dist::Both(-6.0, 6.0),
+            dist: Dist::Both(-half, half),
         },
         Step::Cylinder {
-            radius: 5.9,
+            radius: r,
             height: 30.0,
             at: CylAnchor::Center([0.0, 0.0, 0.0]),
             axis: KitAxis::Z,
@@ -1001,8 +1044,13 @@ fn a_drill_that_reaches_the_fillets_is_refused() {
             args: vec![ValueId(1), ValueId(3)],
         },
     ];
-    let msg = err_of(steps);
-    assert!(msg.contains("cylinder_pair_contact"), "{msg}");
+    let out = out_of(&steps);
+    let val = solid_at(&out, 4);
+    assert_eq!(val.bodies.len(), 1, "one plate with a hole through it");
+    assert_eq!(nacre::validate::validate(&out.model), vec![]);
+    let want = (400.0 - (4.0 - PI) * f * f) * 2.0 * half - drilled_from_filleted(half, r, f, 4.0);
+    let got = val.volume(&out.model).unwrap();
+    assert!((got - want).abs() < 1e-9, "got {got}, want {want}");
 }
 
 /// **A tangency is not a crossing, and a user's part says so.**
