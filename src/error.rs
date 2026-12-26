@@ -249,15 +249,17 @@ fn reason_sentence(what: &str) -> Option<&'static str> {
              slanted cut left) at a single point or a corner of it from inside"
         }
         "cylinder_pair_contact" => {
-            "two cylinders may touch, or cross in a way not built yet — one passing through the \
-             other's side builds, also where a flat face cuts the curve they share; not built are \
-             two that run parallel, two whose sides only touch, and a shared curve through a point \
-             on the planes of two flat faces, even where the faces themselves are far from it"
+            "two cylinders may touch, or cross in a way not built yet — one passing through \
+             the other's side builds, also side by side and where a flat face cuts what they \
+             share; not built are two whose sides touch along a line, at a point no flat face \
+             cuts or where the round end of one just reaches the other, two that differ by a \
+             rounding alone, and a shared curve that a flat face's plane holds or that passes a \
+             point on the planes of two, even where the faces themselves are far from it"
         }
         "cylinder_pair_edge" => {
-            "a body has an edge where two of its cylinders meet — two arcs of a sketch meeting at \
-             a corner, or a hole crossing another — and booleans on such a body are not built yet; \
-             a straight step between the arcs builds"
+            "a body has an edge or a corner where two of its cylinders meet — two arcs of a \
+             sketch meeting at a corner, or a hole crossing another — and booleans on such a \
+             body are not built yet; a straight step between the arcs builds"
         }
         "cylinder_gate_undecided" => {
             "where a flat face and a cylinder stand relative to each other could not be decided \
