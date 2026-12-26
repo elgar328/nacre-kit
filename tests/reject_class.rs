@@ -279,7 +279,7 @@ fn every_reason_sentence_is_pinned() {
         (
             "cylinder_pair_edge",
             RejectClass::NotSupported,
-            "the kernel does not build this — a body has an edge or a corner where two of its cylinders meet — two arcs of a sketch meeting at a corner, or a hole crossing another — and booleans on such a body are not built yet; a straight step between the arcs builds [cylinder_pair_edge]",
+            "the kernel does not build this — three cylinders meet at one point — a round side of one body passes through the place where two cylinders of the other meet, like three holes crossing at one point; moved off that place it can build [cylinder_pair_edge]",
         ),
         (
             "cylinder_gate_undecided",

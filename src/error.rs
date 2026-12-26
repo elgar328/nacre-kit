@@ -257,9 +257,9 @@ fn reason_sentence(what: &str) -> Option<&'static str> {
              point on the planes of two, even where the faces themselves are far from it"
         }
         "cylinder_pair_edge" => {
-            "a body has an edge or a corner where two of its cylinders meet — two arcs of a \
-             sketch meeting at a corner, or a hole crossing another — and booleans on such a \
-             body are not built yet; a straight step between the arcs builds"
+            "three cylinders meet at one point — a round side of one body passes through the \
+             place where two cylinders of the other meet, like three holes crossing at one \
+             point; moved off that place it can build"
         }
         "cylinder_gate_undecided" => {
             "where a flat face and a cylinder stand relative to each other could not be decided \

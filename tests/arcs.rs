@@ -273,7 +273,7 @@ fn the_refusals_say_what_is_wrong() {
     assert!(beside.contains("beside an arc"), "{beside}");
 
     // A leaf: two quarter arcs of different circles between (0,0) and (5,5). It extrudes — its
-    // corners are points on two cylinders — and a boolean on it is refused by that name.
+    // corners are points on two cylinders — and a boolean takes it.
     let leaf = || {
         sketch(vec![Path::Pen(PenPath {
             start: [0.0, 0.0],
@@ -293,7 +293,7 @@ fn the_refusals_say_what_is_wrong() {
     let out = out_of(&[leaf(), extrude(0, 1.0)]);
     let want = 25.0 * (PI / 2.0 - 1.0);
     assert!((volume(&out, 1) - want).abs() < 1e-9, "{}", volume(&out, 1));
-    let fused = err_val(vec![
+    let steps = [
         leaf(),
         extrude(0, 1.0),
         Step::Cuboid {
@@ -304,12 +304,13 @@ fn the_refusals_say_what_is_wrong() {
             kind: KitBool::Fuse,
             args: vec![ValueId(1), ValueId(2)],
         },
-    ]);
-    let said = fused.to_string();
-    assert!(said.contains("[cylinder_pair_edge]"), "{said}");
-    // The step comes off the value, not the sentence: read out of a sentence it would be
-    // loose — `starts_with("step 1")` also accepts `step 10`.
-    assert_eq!(fused.step(), 3, "refused at the fuse: {said}");
+    ];
+    // What the leaf and the block share: the leaf past `x = 2` and `y = 2`, under the arc about
+    // `(5, 0)` and over the other from `x = 4` on.
+    let under = |u: f64| (u * (25.0 - u * u).sqrt() + 25.0 * (u / 5.0).asin()) / 2.0;
+    let both = under(3.0) - 9.0 + under(5.0) - under(4.0);
+    let fused = volume(&out_of(&steps), 3);
+    assert!((fused - (want + 32.0 - both)).abs() < 1e-9, "{fused}");
 
     // A start `√2` from the centre builds: the kernel's truth is the squared radius, so the
     // quarter turn about (1, 1) from the origin
@@ -710,7 +711,7 @@ fn a_drill_crosses_a_filleted_plate() {
 /// separates them. A drill across the bore builds, thinner than it or as thick: what it takes is its
 /// own rod less the stretch the bore had already taken. Two of one radius share a curve that crosses
 /// itself, and the four walls left meet at its two points. The body has edges on the two cylinders'
-/// curve: it has its volume and a row for every face, and no boolean takes it yet.
+/// curve: it has its volume and a row for every face, and another boolean takes it.
 #[test]
 fn a_drill_across_a_bore_builds_thinner_than_it_or_as_thick() {
     let steps = |r: f64| {
@@ -776,8 +777,8 @@ fn a_drill_across_a_bore_builds_thinner_than_it_or_as_thick() {
         let want = 8000.0 - 20.0 * PI * (9.0 + r * r) + both;
         assert!((got - want).abs() < 1e-3 * want, "got {got}, want {want}");
 
-        let volume = val.volume(&out.model).unwrap();
-        assert!((volume - want).abs() < 1e-10, "got {volume}, want {want}");
+        let got = val.volume(&out.model).unwrap();
+        assert!((got - want).abs() < 1e-10, "got {got}, want {want}");
         // The six sides, and what is left of the two bores: a thicker one whole, any other in two.
         let rows = out.faces_of(ValueId(3)).expect("a row for every face");
         assert_eq!(rows.len(), faces);
@@ -802,6 +803,19 @@ fn a_drill_across_a_bore_builds_thinner_than_it_or_as_thick() {
             kind: nacre_kit::KitBool::Cut,
             args: vec![ValueId(3), ValueId(4)],
         });
+        let got = volume(&out_of(&again), 5);
+        let want = want - 20.0 * PI;
+        assert!((got - want).abs() < 1e-10, "got {got}, want {want}");
+        if r < 3.0 {
+            continue;
+        }
+        // A third bore through the points where the two meet is refused by name.
+        again[4] = Step::Cylinder {
+            radius: r,
+            height: 40.0,
+            at: CylAnchor::Center([0.0; 3]),
+            axis: KitAxis::Y,
+        };
         let msg = err_of(again);
         assert!(msg.contains("cylinder_pair_edge"), "{msg}");
     }
