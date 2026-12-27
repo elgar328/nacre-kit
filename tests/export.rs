@@ -1,7 +1,8 @@
 //! Files out of a build: what is shown is what is written, the export door raises what a long
 //! history left behind, and a file is a function of its steps and its time stamp.
 
-use nacre_kit::{Anchor, KitAxis, KitBool, Pivot, Step, ValueId, build};
+use nacre::tess::{TessConfig, tessellate_solids};
+use nacre_kit::{Anchor, CylAnchor, KitAxis, KitBool, Pivot, Step, ValueId, build, mesh};
 
 const STAMP: &str = "2026-10-05T00:00:00Z";
 
@@ -62,6 +63,43 @@ fn the_step_file_holds_the_shown_bodies_only() {
         "the cavity is written"
     );
     assert_eq!(solids_in(&file.text), shown.len());
+}
+
+/// **The OBJ holds the bodies the build shows, meshed within the budget asked for.** A box the
+/// display set leaves out stands apart from the shown cylinder, so its corner would be in the text;
+/// and the cylinder's triangles follow the angle, so a budget not read would give one text twice.
+#[test]
+fn the_obj_file_holds_the_shown_bodies_within_the_budget() {
+    let steps = vec![
+        cuboid([30.0, 0.0, 0.0], [4.0; 3]),
+        Step::Cylinder {
+            radius: 5.0,
+            height: 20.0,
+            at: CylAnchor::Base([0.0; 3]),
+            axis: KitAxis::Z,
+        },
+        Step::Display {
+            targets: vec![v(1)],
+            style: None,
+        },
+    ];
+    let out = build(&steps, None).expect("build");
+    let coarse = TessConfig {
+        max_angle_deg: 20.0,
+        ..TessConfig::default()
+    };
+    let texts = [TessConfig::default(), coarse].map(|cfg| {
+        let text = out.export_obj(&cfg).expect("export");
+        let shown = tessellate_solids(&out.model, &out.rendered_bodies(), &cfg).expect("mesh");
+        assert_eq!(text, mesh::to_obj(&out.model, &shown));
+        assert!(text.lines().any(|l| l.starts_with("f ")));
+        assert!(
+            !text.lines().any(|l| l.starts_with("v 30 ")),
+            "the hidden box"
+        );
+        text
+    });
+    assert_ne!(texts[0], texts[1]);
 }
 
 /// **The export door raises what a long history left at its construction figure.** A box turned

@@ -20,12 +20,14 @@
 //! - [`BuildOutput`] — the kernel model, the value table, and what should be rendered.
 //! - [`KitError`] — kernel rejections translated to where-and-why, with pair-level
 //!   blame for n-ary booleans.
-//! - [`BuildOutput::export_step`] and [`BuildOutput::rendered_bodies`] — files out of a build:
-//!   what is shown is what is written.
+//! - [`BuildOutput::export_step`], [`BuildOutput::export_obj`] and
+//!   [`BuildOutput::rendered_bodies`] — files out of a build: what is shown is what is written.
+//! - [`mesh`] — a kernel mesh written as a mesh file, whether or not a build made it.
 
 mod build;
 mod error;
 mod export;
+pub mod mesh;
 mod query;
 mod render;
 mod sketch;

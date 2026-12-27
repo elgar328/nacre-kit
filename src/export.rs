@@ -5,15 +5,16 @@
 //! intermediate value of a script stays live, and a value the display set leaves out stays too.
 //! Writing — or paying for — the model whole would cover all of those, so
 //! [`BuildOutput::rendered_bodies`] names the bodies once, and every format writes those:
-//! [`BuildOutput::export_step`] here, and an OBJ through `nacre::tess::tessellate_solids` from
-//! whoever builds the mesh.
+//! [`BuildOutput::export_step`] and [`BuildOutput::export_obj`].
 //!
 //! "STEP" in this module is the file format (ISO 10303), never a program [`Step`](crate::Step).
 
 use crate::build::BuildOutput;
+use crate::mesh;
 use nacre::ops::RefineReport;
 use nacre::step::StepError;
 use nacre::store::Handle;
+use nacre::tess::{TessConfig, TessError, tessellate_solids};
 use nacre::topo::Solid;
 
 /// A STEP file and what the export door did to the model's caches on the way.
@@ -54,5 +55,15 @@ impl BuildOutput {
         let refine = nacre::ops::refine_caches_of(&mut self.model, &bodies);
         let text = nacre::step::to_step_solids(&self.model, &bodies, timestamp)?;
         Ok(StepExport { text, refine })
+    }
+
+    /// **The shown solids as an OBJ file** — [`mesh::to_obj`] of [`BuildOutput::rendered_bodies`]
+    /// meshed within `cfg`.
+    ///
+    /// It meshes the caches as they stand: unlike [`BuildOutput::export_step`] it raises none, so
+    /// the text is what meshing those bodies of this model within the same `cfg` gives.
+    pub fn export_obj(&self, cfg: &TessConfig) -> Result<String, TessError> {
+        let shown = tessellate_solids(&self.model, &self.rendered_bodies(), cfg)?;
+        Ok(mesh::to_obj(&self.model, &shown))
     }
 }
