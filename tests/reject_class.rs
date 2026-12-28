@@ -127,8 +127,8 @@ fn the_folds_self_touch_arrives_classified() {
     assert!(
         msg.contains(
             "no valid solid exists for this input — the result's surface touches itself — an edge \
-             or a corner of the body lies on one of its own faces, or its curved side lies along a \
-             flat one [self_touching_result]"
+             or a corner of the body lies on one of its own faces, or one of its curved sides lies \
+             along another of its faces, flat or curved [self_touching_result]"
         ),
         "{msg}"
     );
@@ -254,7 +254,7 @@ fn every_reason_sentence_is_pinned() {
         (
             "self_touching_result",
             RejectClass::Impossible,
-            "no valid solid exists for this input — the result's surface touches itself — an edge or a corner of the body lies on one of its own faces, or its curved side lies along a flat one [self_touching_result]",
+            "no valid solid exists for this input — the result's surface touches itself — an edge or a corner of the body lies on one of its own faces, or one of its curved sides lies along another of its faces, flat or curved [self_touching_result]",
         ),
         (
             "non_manifold_vertex",
@@ -264,7 +264,7 @@ fn every_reason_sentence_is_pinned() {
         (
             "non_manifold_result_edge",
             RejectClass::Impossible,
-            "no valid solid exists for this input — the result pinches along an edge — more than two faces share it [non_manifold_result_edge]",
+            "no valid solid exists for this input — the result pinches along an edge — its faces come to that edge more than twice [non_manifold_result_edge]",
         ),
         (
             "oblique_cylinder_cut",
@@ -274,7 +274,7 @@ fn every_reason_sentence_is_pinned() {
         (
             "cylinder_pair_contact",
             RejectClass::NotSupported,
-            "the kernel does not build this — two cylinders may touch, or cross in a way not built yet — one passing through the other's side builds, also side by side and where a flat face cuts what they share; not built are two whose sides touch along a line, at a point no flat face cuts or where the round end of one just reaches the other, two that differ by a rounding alone, and a shared curve that a flat face's plane holds or that passes a point on the planes of two, even where the faces themselves are far from it [cylinder_pair_contact]",
+            "the kernel does not build this — two cylinders may touch, or cross in a way not built yet — one passing through the other's side builds, also side by side, touching along a line and where a flat face cuts what they share; not built are two whose sides touch at a point no flat face cuts or where the round end of one just reaches the other, two that differ by a rounding alone, a side that runs along an edge where two cylinders of the other body meet, and a shared curve or line that a flat face's plane holds or that passes a point on the planes of two, even where the faces themselves are far from it [cylinder_pair_contact]",
         ),
         (
             "cylinder_pair_edge",
