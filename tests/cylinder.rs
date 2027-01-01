@@ -129,12 +129,10 @@ fn a_centre_anchors_arithmetic_stays_exact() {
 /// **What the app will do**: a plate, a drill through it, and a cut — in the
 /// script's own vocabulary.
 ///
-/// The drill starts *below* the plate on purpose, and that is measuring something:
-/// its anchor is not `z = 0`, so the cylinder goes through an exact translation. Had
-/// that translation left a motion node behind, the boolean would decline the moved
-/// cylinder by name (`cylinder_gate_undecided`) and **every kit cylinder not sitting
-/// at the origin would be uncuttable**. It overshoots both faces the way a "through all"
-/// hole is drawn; stopping flush on them works too (`the_refusals_say_what_is_wrong`).
+/// The drill starts *below* the plate on purpose: its anchor is not `z = 0`, so the cylinder goes
+/// through a translation first, as every kit cylinder not sitting at the origin does. It overshoots
+/// both faces the way a "through all" hole is drawn; stopping flush on them works too
+/// (`the_refusals_say_what_is_wrong`).
 #[test]
 fn a_drill_through_a_plate_removes_its_own_bore() {
     let out = run(vec![

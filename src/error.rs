@@ -245,9 +245,10 @@ fn reason_sentence(what: &str) -> Option<&'static str> {
             "the result pinches along an edge — its faces come to that edge more than twice"
         }
         "oblique_cylinder_cut" => {
-            "a flat face's plane meets a cylinder's side in a way not built yet — for example \
-             touching a curved edge of that side (a rim, the edge of a hole in it, or the ellipse a \
-             slanted cut left) at a single point or a corner of it from inside"
+            "a flat face near a cylinder's side lies on a plane that meets that side in a \
+             way not built yet — for example touching a curved edge of it (a rim, the edge of a \
+             hole in it, or the ellipse a slanted cut left) at a single point or a corner of it from \
+             inside"
         }
         "cylinder_pair_contact" => {
             "two cylinders may touch, or cross in a way not built yet — one passing through \
